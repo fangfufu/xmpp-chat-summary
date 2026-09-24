@@ -1,0 +1,62 @@
+# xmpp-chat-summary configuration template
+
+xmpp:
+  # JID of the summarizer client (using a dedicated resource suffix)
+  jid: "user@example.com/summarizer"
+  
+  # Password or environment variable reference (e.g., env:XMPP_PASSWORD)
+  password: "env:XMPP_PASSWORD"
+  
+  # Optional: custom server host and port if different from the JID domain
+  # server: "xmpp.example.com"
+  port: 5222
+  use_ssl: false # Set true for direct TLS on 5223; false uses STARTTLS on 5222
+
+  # Your primary JID where daily digests should be sent (if deliver_via_xmpp is enabled)
+  user_primary_jid: "user@example.com"
+
+  # Multi-User Chat (MUC) rooms to monitor
+  muc_rooms:
+    - jid: "general@conference.example.com"
+      nickname: "summarizer"
+    # - jid: "dev-team@conference.example.com"
+    #   nickname: "summarizer"
+
+  # Filtering: ignore messages from specific JIDs or regex patterns
+  ignore_jids:
+    - "bot@example.com"
+  ignore_patterns:
+    - "^!.*"          # Ignore bot commands starting with !
+    - "^\\[bot\\].*"
+
+llm:
+  # Provider type: 'openai' handles llama.cpp server, Ollama, vLLM, and OpenAI
+  backend: "openai"
+
+  # URL of your local llama.cpp server (llama-server)
+  base_url: "http://localhost:8080/v1"
+
+  # API key (can be dummy string for local llama.cpp)
+  api_key: "llama"
+
+  # Model name (or alias loaded in llama-server)
+  model: "default"
+
+  # Context limits for chunking and prompt construction
+  max_context_tokens: 8192
+  max_output_tokens: 1024
+  temperature: 0.2
+
+storage:
+  # Path to local SQLite database warehouse
+  database_path: "~/.local/share/xmpp-summary/messages.db"
+
+schedule:
+  # Daily summary time (24h format HH:MM)
+  daily_summary_time: "08:00"
+  time_zone: "UTC"
+
+  # Delivery options
+  deliver_via_xmpp: true
+  save_to_markdown: true
+  markdown_dir: "~/.local/share/xmpp-summary/reports"
