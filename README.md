@@ -19,12 +19,13 @@ An intelligent, privacy-first tool to monitor and summarize your XMPP chats usin
 
 ## Project Documentation
 
-Detailed design documents, specifications, and execution roadmaps are available in the [`docs/`](file:///home/browser/xmpp-chat-summary/docs/) folder:
+Detailed design documents, specifications, execution roadmaps, and tutorials are available in the [`docs/`](docs/) folder:
 
-- **[System Architecture](file:///home/browser/xmpp-chat-summary/docs/ARCHITECTURE.md)**: Deep dive into the ingestion pipeline, XEP protocol details, SQLite schema, and map-reduce context chunking.
-- **[Functional & Technical Specification](file:///home/browser/xmpp-chat-summary/docs/SPECIFICATION.md)**: CLI interface (`sync`, `summarize`, `daemon`), configuration file options, prompt templates, and structured JSON schemas.
-- **[Implementation Roadmap](file:///home/browser/xmpp-chat-summary/docs/ROADMAP.md)**: Step-by-step development phases from foundational storage to automated daily briefings.
-- **[Configuration Template](file:///home/browser/xmpp-chat-summary/config.example.yaml)**: Annotated example configuration file for easy setup.
+- **[Step-by-Step Configuration Tutorial](docs/CONFIGURATION.md)**: End-to-end setup guide for XMPP accounts, LLM endpoints, storage, scheduling, and systemd deployment.
+- **[System Architecture](docs/ARCHITECTURE.md)**: Deep dive into the ingestion pipeline, XEP protocol details, SQLite schema, and map-reduce context chunking.
+- **[Functional & Technical Specification](docs/SPECIFICATION.md)**: CLI interface (`sync`, `summarize`, `daemon`), configuration file options, prompt templates, and structured JSON schemas.
+- **[Implementation Roadmap](docs/ROADMAP.md)**: Step-by-step development phases from foundational storage to automated daily briefings.
+- **[Configuration Template](config.example.yaml)**: Annotated example configuration file for easy setup.
 
 ---
 
@@ -46,4 +47,4 @@ xmpp-summary daemon --config ~/.config/xmpp-summary/config.yaml
 
 ## License
 
-GNU General Public License v3.0 (see [LICENSE](file:///home/browser/xmpp-chat-summary/LICENSE)).
+GNU General Public License v3.0 (see [LICENSE](LICENSE)).
