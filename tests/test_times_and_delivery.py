@@ -36,17 +36,10 @@ def test_parse_keywords() -> None:
 
 
 def test_parse_iso() -> None:
-    assert (
-        parse_time("2026-09-23 00:00:00", NOW)
-        == datetime(2026, 9, 23, tzinfo=timezone.utc)
-    )
-    assert (
-        parse_time("2026-09-23T00:00:00Z", NOW)
-        == datetime(2026, 9, 23, tzinfo=timezone.utc)
-    )
-    assert (
-        parse_time("2026-09-23T02:00:00+02:00", NOW)
-        == datetime(2026, 9, 23, tzinfo=timezone.utc)
+    assert parse_time("2026-09-23 00:00:00", NOW) == datetime(2026, 9, 23, tzinfo=timezone.utc)
+    assert parse_time("2026-09-23T00:00:00Z", NOW) == datetime(2026, 9, 23, tzinfo=timezone.utc)
+    assert parse_time("2026-09-23T02:00:00+02:00", NOW) == datetime(
+        2026, 9, 23, tzinfo=timezone.utc
     )
 
 
@@ -66,9 +59,7 @@ def test_parse_time_range_defaults_and_validation() -> None:
 
 def sample_report() -> Report:
     return Report(
-        summary_period=SummaryPeriod(
-            start="2026-10-10T00:00:00Z", end="2026-10-10T23:59:59Z"
-        ),
+        summary_period=SummaryPeriod(start="2026-10-10T00:00:00Z", end="2026-10-10T23:59:59Z"),
         rooms=[
             RoomSummary(
                 room_jid="team@conference.example.com",

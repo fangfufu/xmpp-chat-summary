@@ -39,7 +39,10 @@ dev = [
     "pytest-asyncio>=0.23",
     "ruff>=0.5",
     "mypy>=1.10",
+    "pyright>=1.1.414",
+    "prek>=0.5.5",
 ]
+
 
 [project.scripts]
 xmpp-summary = "xmpp_chat_summary.cli:app"
@@ -65,3 +68,8 @@ warn_unused_ignores = false
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+[tool.vulture]
+paths = ["src/"]
+min_confidence = 80
+ignore_names = ["cls", "args", "version"]

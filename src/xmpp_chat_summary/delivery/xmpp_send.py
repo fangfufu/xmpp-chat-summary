@@ -20,8 +20,7 @@ async def send_xmpp_digest(config: Config, text: str) -> bool:
     """
     if not config.xmpp.user_primary_jid:
         raise ValueError(
-            "schedule.user_primary_jid (or xmpp.user_primary_jid) is required "
-            "for XMPP delivery"
+            "schedule.user_primary_jid (or xmpp.user_primary_jid) is required for XMPP delivery"
         )
     target = config.xmpp.user_primary_jid
     client = ClientXMPP(config.xmpp.jid, config.xmpp.password)

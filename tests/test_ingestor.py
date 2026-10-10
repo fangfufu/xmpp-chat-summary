@@ -66,8 +66,7 @@ def fake_message(
     attrs: dict[str, str] = {}
     if timestamp_attr:
         attrs["timestamp"] = timestamp_attr
-    values = {"id": msg_id, "body": body, "from": from_jid, "to": to_jid,
-              "type": msg_type}
+    values = {"id": msg_id, "body": body, "from": from_jid, "to": to_jid, "type": msg_type}
     return FakeMsg(values, attrs)
 
 
@@ -86,8 +85,7 @@ def test_normalize_direct_incoming(tmp_path: Path) -> None:
 
 def test_normalize_direct_outgoing(tmp_path: Path) -> None:
     ingestor = make_ingestor(tmp_path)
-    msg = fake_message("my reply", "alice@example.com/phone",
-                       to_jid="carol@example.com")
+    msg = fake_message("my reply", "alice@example.com/phone", to_jid="carol@example.com")
     rec = ingestor._normalize_direct(msg, "outgoing")
     assert rec is not None
     assert rec.chat_jid == "carol@example.com"
@@ -98,31 +96,27 @@ def test_normalize_direct_outgoing(tmp_path: Path) -> None:
 
 def test_ignore_jids_and_patterns(tmp_path: Path) -> None:
     ingestor = make_ingestor(tmp_path)
-    assert ingestor._normalize_direct(
-        fake_message("hi", "bot@example.com"), "incoming"
-    ) is None
-    assert ingestor._normalize_direct(
-        fake_message("!command from bob", "bob@example.com"), "incoming"
-    ) is None
-    assert ingestor._normalize_direct(
-        fake_message("normal chat", "bob@example.com"), "incoming"
-    ) is not None
+    assert ingestor._normalize_direct(fake_message("hi", "bot@example.com"), "incoming") is None
+    assert (
+        ingestor._normalize_direct(fake_message("!command from bob", "bob@example.com"), "incoming")
+        is None
+    )
+    assert (
+        ingestor._normalize_direct(fake_message("normal chat", "bob@example.com"), "incoming")
+        is not None
+    )
     ingestor.db.close()
 
 
 def test_self_loop_filtered(tmp_path: Path) -> None:
     ingestor = make_ingestor(tmp_path)
-    assert ingestor._normalize_direct(
-        fake_message("echo", "alice@example.com"), "incoming"
-    ) is None
+    assert ingestor._normalize_direct(fake_message("echo", "alice@example.com"), "incoming") is None
     ingestor.db.close()
 
 
 def test_empty_body_filtered(tmp_path: Path) -> None:
     ingestor = make_ingestor(tmp_path)
-    assert ingestor._normalize_direct(
-        fake_message("   ", "bob@example.com"), "incoming"
-    ) is None
+    assert ingestor._normalize_direct(fake_message("   ", "bob@example.com"), "incoming") is None
     ingestor.db.close()
 
 
@@ -141,8 +135,7 @@ def test_flood_guard(tmp_path: Path) -> None:
 
 def test_timestamp_extraction() -> None:
     fallback = datetime(2026, 10, 10, 12, 0, tzinfo=timezone.utc)
-    msg = fake_message("x", "bob@example.com",
-                       timestamp_attr="2026-10-10T10:30:00.000+02:00")
+    msg = fake_message("x", "bob@example.com", timestamp_attr="2026-10-10T10:30:00.000+02:00")
     ts = extract_stanza_timestamp(msg, fallback)
     assert ts.tzinfo is not None
     assert ts.hour == 8 and ts.minute == 30  # converted to UTC

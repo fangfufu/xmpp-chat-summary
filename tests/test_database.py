@@ -47,8 +47,7 @@ def test_time_range_filtering(db: Database) -> None:
 
 def test_chat_clustering_query(db: Database) -> None:
     db.insert_message(make_record(chat_jid="bob@example.com"))
-    db.insert_message(make_record(chat_jid="team@conference.example.com",
-                                  nick="Alice"))
+    db.insert_message(make_record(chat_jid="team@conference.example.com", nick="Alice"))
     db.insert_message(make_record(chat_jid="carol@example.com"))
     jids = set(db.get_chat_jids())
     assert jids == {
@@ -72,8 +71,9 @@ def test_mark_processed(db: Database) -> None:
     for i in range(3):
         db.insert_message(make_record(body=f"m{i}", offset_minutes=i))
     results = db.query_messages()
-    db.mark_processed([r.row_id for r in results])
+    db.mark_processed([r.row_id for r in results if r.row_id is not None])
     stats = db.stats()
+
     assert stats["messages"] == 3
     assert stats["processed"] == 3
 

@@ -81,7 +81,8 @@ def _parse_iso(text: str, now: datetime) -> datetime | None:
 
 
 def parse_time_range(
-    since: str | None = None, until: str | None = None,
+    since: str | None = None,
+    until: str | None = None,
     now: datetime | None = None,
 ) -> tuple[datetime, datetime]:
     """Resolve CLI ``--since`` / ``--until`` into a UTC ``(since, until)`` pair."""

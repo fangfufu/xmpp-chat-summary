@@ -128,12 +128,13 @@ class XmppIngestor:
         for room in self.config.xmpp.muc_rooms:
             try:
                 self.client.plugin["xep_0045"].join_muc(
-                    JID(room.jid), room.nickname, maxhistory=0
+                    JID(room.jid), room.nickname, maxhistory="0"
                 )
                 self.db.upsert_chat(room.jid, None, "muc", 1)
                 log.info("Joined MUC room %s", room.jid)
             except Exception:
                 log.warning("Could not join MUC room %s", room.jid, exc_info=True)
+
         self._session_ready.set()
 
     def _spawn(self, coro) -> None:
@@ -202,8 +203,12 @@ class XmppIngestor:
     def _store_record(self, record: MessageRecord) -> bool:
         inserted = self.db.insert_message(record)
         if inserted:
-            log.debug("Stored %s message from %s (%s)",
-                      record.direction, record.chat_jid, record.sender_jid)
+            log.debug(
+                "Stored %s message from %s (%s)",
+                record.direction,
+                record.chat_jid,
+                record.sender_jid,
+            )
         return inserted
 
     def _normalize_direct(
@@ -256,9 +261,7 @@ class XmppIngestor:
         except (KeyError, TypeError):
             nick = from_jid.resource
         own_nick = self.config.xmpp.resource
-        direction: Literal["incoming", "outgoing"] = (
-            "outgoing" if nick == own_nick else "incoming"
-        )
+        direction: Literal["incoming", "outgoing"] = "outgoing" if nick == own_nick else "incoming"
         sender_jid = self.bare_jid if direction == "outgoing" else chat_jid
         if self._should_ignore(chat_jid, body) or self._should_ignore(sender_jid, body):
             return None
@@ -492,7 +495,9 @@ class XmppIngestor:
             log.exception("MAM sync for %s failed (partial results kept)", target)
         log.info(
             "MAM sync for %s finished: %d inserted, %d duplicates",
-            target, inserted, duplicates,
+            target,
+            inserted,
+            duplicates,
         )
         return inserted, duplicates
 
@@ -504,9 +509,7 @@ class XmppIngestor:
     ) -> tuple[int, int]:
         """Sync all monitored rooms plus the direct archive (or one room)."""
         total_inserted = total_dup = 0
-        rooms = [room_jid] if room_jid else [
-            r.jid for r in self.config.xmpp.muc_rooms
-        ]
+        rooms = [room_jid] if room_jid else [r.jid for r in self.config.xmpp.muc_rooms]
         for room in rooms:
             ins, dup = await self.sync_mam(since, until, room_jid=room)
             total_inserted += ins
@@ -533,6 +536,3 @@ def _chunk_text(text: str, max_chars: int) -> list[str]:
             else:
                 chunks.append(para)
     return chunks or [""]
-
-
-

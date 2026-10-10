@@ -147,7 +147,7 @@ def _apply_env_overrides(data: dict) -> None:
 
 def _resolve_env_refs(value):
     if isinstance(value, str) and value.startswith(ENV_VAR_REF_PREFIX):
-        var = value[len(ENV_VAR_REF_PREFIX):]
+        var = value[len(ENV_VAR_REF_PREFIX) :]
         return os.environ.get(var, "")
     if isinstance(value, dict):
         return {k: _resolve_env_refs(v) for k, v in value.items()}

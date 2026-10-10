@@ -90,9 +90,10 @@ def test_invalid_time_rejected(tmp_path: Path) -> None:
 def test_expanded_paths(tmp_path: Path) -> None:
     config = load_config(write_config(tmp_path))
     assert isinstance(config.storage.expanded_path, Path)
-    assert config.schedule.expanded_markdown_dir == Path(
-        "~/.local/share/xmpp-summary/reports"
-    ).expanduser()
+    assert (
+        config.schedule.expanded_markdown_dir
+        == Path("~/.local/share/xmpp-summary/reports").expanduser()
+    )
 
 
 def test_repo_example_config_is_valid() -> None:

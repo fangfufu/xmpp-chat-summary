@@ -75,9 +75,7 @@ def _unique_path(directory: Path, stem: str) -> Path:
     return candidate
 
 
-def save_markdown(
-    report: Report, directory: Path, date: datetime | None = None
-) -> Path:
+def save_markdown(report: Report, directory: Path, date: datetime | None = None) -> Path:
     """Write the report to ``<directory>/YYYY-MM-DD.md`` (deduplicated)."""
     directory = directory.expanduser()
     directory.mkdir(parents=True, exist_ok=True)

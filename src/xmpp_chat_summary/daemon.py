@@ -34,25 +34,19 @@ class Daemon:
         self.db = db
         self.llm = LLMClient(config.llm)
         self.summarizer = Summarizer(config, db, self.llm)
-        self.ingestor = XmppIngestor(
-            config, db, on_summary_requested=self._on_bot_summary
-        )
+        self.ingestor = XmppIngestor(config, db, on_summary_requested=self._on_bot_summary)
         self._stop_event = asyncio.Event()
         self.tz = pytz.timezone(config.schedule.time_zone)
 
     async def _on_bot_summary(self) -> str:
         since = datetime.now(timezone.utc) - timedelta(hours=24)
-        report = await self.summarizer.summarize_range(
-            since, datetime.now(timezone.utc)
-        )
+        report = await self.summarizer.summarize_range(since, datetime.now(timezone.utc))
         return report_to_markdown(report)
 
     def _next_summary_time(self, now: datetime) -> datetime:
         hour, minute = (int(x) for x in self.config.schedule.daily_summary_time.split(":"))
         local_now = now.astimezone(self.tz)
-        candidate = local_now.replace(
-            hour=hour, minute=minute, second=0, microsecond=0
-        )
+        candidate = local_now.replace(hour=hour, minute=minute, second=0, microsecond=0)
         if candidate <= local_now:
             candidate += timedelta(days=1)
         return candidate.astimezone(timezone.utc)
@@ -80,7 +74,8 @@ class Daemon:
             if backoff:
                 log.info(
                     "LLM retry in %ds (attempt %d) for daily summary",
-                    backoff, attempt,
+                    backoff,
+                    attempt,
                 )
                 await asyncio.sleep(backoff)
             try:
@@ -122,9 +117,7 @@ class Daemon:
                 since=since,
                 until=datetime.now(timezone.utc),
             )
-            log.info(
-                "Periodic MAM verification: %d new, %d duplicates", inserted, dup
-            )
+            log.info("Periodic MAM verification: %d new, %d duplicates", inserted, dup)
         except Exception:
             log.exception("Periodic MAM verification failed")
 
@@ -134,9 +127,11 @@ class Daemon:
             with contextlib.suppress(NotImplementedError):
                 loop.add_signal_handler(sig, self._stop_event.set)
         await self.ingestor.start()
-        log.info("Daemon started; daily summaries at %s %s",
-                 self.config.schedule.daily_summary_time,
-                 self.config.schedule.time_zone)
+        log.info(
+            "Daemon started; daily summaries at %s %s",
+            self.config.schedule.daily_summary_time,
+            self.config.schedule.time_zone,
+        )
         next_summary = self._next_summary_time(datetime.now(timezone.utc))
         next_sync = datetime.now(timezone.utc) + timedelta(
             minutes=self.config.schedule.sync_interval_minutes
@@ -156,9 +151,7 @@ class Daemon:
                         minutes=self.config.schedule.sync_interval_minutes
                     )
                 with contextlib.suppress(asyncio.TimeoutError):
-                    await asyncio.wait_for(
-                        self._stop_event.wait(), timeout=30.0
-                    )
+                    await asyncio.wait_for(self._stop_event.wait(), timeout=30.0)
         finally:
             await self.ingestor.stop()
             await self.llm.close()

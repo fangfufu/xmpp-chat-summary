@@ -33,9 +33,7 @@ class FakeLLM(LLMClient):
             raise LLMUnavailableError("simulated outage")
         user = messages[-1]["content"]
         if "partial digests" in user:
-            return json.dumps(
-                {"rooms": [{"room_jid": "", "executive_summary": "reduced"}]}
-            )
+            return json.dumps({"rooms": [{"room_jid": "", "executive_summary": "reduced"}]})
         return json.dumps(
             {
                 "rooms": [
@@ -79,8 +77,12 @@ async def test_map_reduce_when_over_budget(db, sample_config) -> None:
     sample_config.llm.max_context_tokens = 512
     for i in range(60):
         db.insert_message(
-            make_record(body="word " * 60, offset_minutes=i,
-                        chat_jid="team@conference.example.com", nick="Bob")
+            make_record(
+                body="word " * 60,
+                offset_minutes=i,
+                chat_jid="team@conference.example.com",
+                nick="Bob",
+            )
         )
     fake = FakeLLM(sample_config.llm)
     summarizer = Summarizer(sample_config, db, fake)
@@ -92,12 +94,8 @@ async def test_map_reduce_when_over_budget(db, sample_config) -> None:
     assert report.rooms[0].executive_summary == "reduced"
     # >1 map call + 1 reduce call
     assert len(fake.calls) >= 3
-    map_prompts = [
-        c[-1]["content"] for c in fake.calls if "slice" in c[-1]["content"]
-    ]
-    reduce_prompts = [
-        c[-1]["content"] for c in fake.calls if "partial digests" in c[-1]["content"]
-    ]
+    map_prompts = [c[-1]["content"] for c in fake.calls if "slice" in c[-1]["content"]]
+    reduce_prompts = [c[-1]["content"] for c in fake.calls if "partial digests" in c[-1]["content"]]
     assert len(map_prompts) >= 2
     assert len(reduce_prompts) == 1
     assert report.rooms[0].room_jid == "team@conference.example.com"

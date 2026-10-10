@@ -36,9 +36,7 @@ def test_split_single_chunk_fits() -> None:
 
 
 def test_split_multiple_chunks() -> None:
-    records = [
-        make_record(body="word " * 100, offset_minutes=i) for i in range(50)
-    ]
+    records = [make_record(body="word " * 100, offset_minutes=i) for i in range(50)]
     total = estimate_transcript_tokens(records)
     assert total > 200
     slices = split_by_token_budget(records, max_context_tokens=1000)

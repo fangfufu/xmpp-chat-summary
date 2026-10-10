@@ -40,9 +40,7 @@ class LLMClient:
         self.max_retries = max_retries
         self.base_delay = base_delay
         self._client: httpx.AsyncClient | None = None
-        self._timeout = timeout or httpx.Timeout(
-            connect=10.0, read=300.0, write=30.0, pool=10.0
-        )
+        self._timeout = timeout or httpx.Timeout(connect=10.0, read=300.0, write=30.0, pool=10.0)
 
     @property
     def client(self) -> httpx.AsyncClient:

@@ -264,9 +264,7 @@ class Database:
         if not ids:
             return
         placeholders = ",".join("?" for _ in ids)
-        self.conn.execute(
-            f"UPDATE messages SET is_processed = 1 WHERE id IN ({placeholders})", ids
-        )
+        self.conn.execute(f"UPDATE messages SET is_processed = 1 WHERE id IN ({placeholders})", ids)
         self.conn.commit()
 
     def count_messages(
@@ -287,9 +285,7 @@ class Database:
             clauses.append("timestamp <= ?")
             params.append(_to_db_ts(until))
         where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
-        row = self.conn.execute(
-            f"SELECT COUNT(*) AS n FROM messages {where}", params
-        ).fetchone()
+        row = self.conn.execute(f"SELECT COUNT(*) AS n FROM messages {where}", params).fetchone()
         return int(row["n"])
 
     def last_timestamp(self) -> datetime | None:
@@ -325,10 +321,14 @@ class Database:
             "processed": int(processed["n"]),
             "chats": int(chats["n"]),
             "first_message": (
-                self._row_ts(self.conn.execute("SELECT MIN(timestamp) AS ts FROM messages").fetchone())
+                self._row_ts(
+                    self.conn.execute("SELECT MIN(timestamp) AS ts FROM messages").fetchone()
+                )
             ),
             "last_message": (
-                self._row_ts(self.conn.execute("SELECT MAX(timestamp) AS ts FROM messages").fetchone())
+                self._row_ts(
+                    self.conn.execute("SELECT MAX(timestamp) AS ts FROM messages").fetchone()
+                )
             ),
         }
 

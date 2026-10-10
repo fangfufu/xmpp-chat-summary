@@ -31,11 +31,7 @@ def completion_handler(request: httpx.Request) -> httpx.Response:
         content = json.dumps({"rooms": [{"room_jid": "x", "executive_summary": "ok"}]})
     return httpx.Response(
         200,
-        json={
-            "choices": [
-                {"message": {"role": "assistant", "content": content}}
-            ]
-        },
+        json={"choices": [{"message": {"role": "assistant", "content": content}}]},
     )
 
 
@@ -53,9 +49,7 @@ async def test_chat_json_mode_passes_response_format() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         captured.update(json.loads(request.content))
-        return httpx.Response(
-            200, json={"choices": [{"message": {"content": "{}"}}]}
-        )
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
 
     client = make_client(handler)
     await client.chat([{"role": "user", "content": "hi"}], json_mode=True)
@@ -72,9 +66,7 @@ async def test_retry_then_succeed() -> None:
         state["calls"] += 1
         if state["calls"] < 3:
             raise httpx.ConnectError("connection refused")
-        return httpx.Response(
-            200, json={"choices": [{"message": {"content": "recovered"}}]}
-        )
+        return httpx.Response(200, json={"choices": [{"message": {"content": "recovered"}}]})
 
     client = make_client(handler)
     result = await client.chat([{"role": "user", "content": "hi"}])
@@ -99,9 +91,7 @@ async def test_empty_completion_raises() -> None:
     from xmpp_chat_summary.llm import LLMResponseError
 
     client = make_client(
-        lambda r: httpx.Response(
-            200, json={"choices": [{"message": {"content": "   "}}]}
-        )
+        lambda r: httpx.Response(200, json={"choices": [{"message": {"content": "   "}}]})
     )
     with pytest.raises(LLMResponseError):
         await client.chat([{"role": "user", "content": "hi"}])
@@ -113,9 +103,7 @@ async def test_check_reports_models_and_latency() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/v1/models":
             return httpx.Response(200, json={"data": [{"id": "default"}]})
-        return httpx.Response(
-            200, json={"choices": [{"message": {"content": "ok"}}]}
-        )
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
 
     client = make_client(handler)
     result = await client.check()

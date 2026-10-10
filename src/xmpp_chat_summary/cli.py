@@ -32,8 +32,13 @@ console = Console()
 err_console = Console(stderr=True)
 
 ConfigOption = typer.Option(
-    None, "--config", "-c", help="Path to config.yaml", exists=True,
-    dir_okay=False, readable=True,
+    None,
+    "--config",
+    "-c",
+    help="Path to config.yaml",
+    exists=True,
+    dir_okay=False,
+    readable=True,
 )
 
 
@@ -42,13 +47,10 @@ def _setup_logging(verbose: bool) -> None:
         level=logging.DEBUG if verbose else logging.INFO,
         format="%(message)s",
         datefmt="[%X]",
-        handlers=[RichHandler(console=err_console, rich_tracebacks=True,
-                              show_path=False)],
+        handlers=[RichHandler(console=err_console, rich_tracebacks=True, show_path=False)],
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger("slixmpp").setLevel(
-        logging.DEBUG if verbose else logging.WARNING
-    )
+    logging.getLogger("slixmpp").setLevel(logging.DEBUG if verbose else logging.WARNING)
 
 
 def _load(config_path: Path | None) -> Config:
@@ -72,8 +74,11 @@ def _version_callback(value: bool) -> None:
 @app.callback()
 def main(
     version: bool = typer.Option(
-        False, "--version", help="Show version and exit.",
-        callback=_version_callback, is_eager=True,
+        False,
+        "--version",
+        help="Show version and exit.",
+        callback=_version_callback,
+        is_eager=True,
     ),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Debug logging."),
 ) -> None:
@@ -121,9 +126,7 @@ def sync(
         None, help="Start time (ISO or '24 hours ago', default: last stored)."
     ),
     until: str | None = typer.Option(None, help="End time (default: now)."),
-    room: str | None = typer.Option(
-        None, help="Only sync this room JID or contact JID."
-    ),
+    room: str | None = typer.Option(None, help="Only sync this room JID or contact JID."),
 ) -> None:
     """Fetch historical messages from the server's MAM archive."""
     config = _load(config_path)
@@ -173,19 +176,11 @@ def sync(
 @app.command()
 def summarize(
     config_path: Path | None = ConfigOption,
-    since: str | None = typer.Option(
-        None, help="Start time (default: 24 hours ago)."
-    ),
+    since: str | None = typer.Option(None, help="Start time (default: 24 hours ago)."),
     until: str | None = typer.Option(None, help="End time (default: now)."),
-    fmt: str = typer.Option(
-        "terminal", "--format", help="terminal | markdown | json"
-    ),
-    output_dir: Path | None = typer.Option(
-        None, help="Directory for Markdown/JSON output."
-    ),
-    send_xmpp: bool = typer.Option(
-        False, help="Also deliver the digest over XMPP."
-    ),
+    fmt: str = typer.Option("terminal", "--format", help="terminal | markdown | json"),
+    output_dir: Path | None = typer.Option(None, help="Directory for Markdown/JSON output."),
+    send_xmpp: bool = typer.Option(False, help="Also deliver the digest over XMPP."),
 ) -> None:
     """Summarize stored messages via the local LLM."""
     config = _load(config_path)
@@ -203,9 +198,7 @@ def summarize(
                 report = await summarizer.summarize_range(since_dt, until_dt)
         if fmt == "json":
             if output_dir:
-                out = output_dir.expanduser() / datetime.now(timezone.utc).strftime(
-                    "%Y-%m-%d.json"
-                )
+                out = output_dir.expanduser() / datetime.now(timezone.utc).strftime("%Y-%m-%d.json")
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(report_to_json(report), encoding="utf-8")
                 console.print(f"[green]Wrote[/green] {out}")
@@ -350,8 +343,14 @@ def status(
         table = Table(title="Warehouse status", show_header=False)
         table.add_column("Field")
         table.add_column("Value")
-        for key in ("database_path", "messages", "processed", "chats",
-                    "first_message", "last_message"):
+        for key in (
+            "database_path",
+            "messages",
+            "processed",
+            "chats",
+            "first_message",
+            "last_message",
+        ):
             table.add_row(key, str(stats[key] or "-"))
         console.print(table)
         chats = db.list_chats()

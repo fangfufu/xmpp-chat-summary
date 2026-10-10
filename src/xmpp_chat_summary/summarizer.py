@@ -44,9 +44,7 @@ class Summarizer:
         primary = self.config.xmpp.user_primary_jid or self.config.xmpp.bare_jid
         return primary.split("@")[0]
 
-    async def summarize_range(
-        self, since: datetime, until: datetime
-    ) -> Report:
+    async def summarize_range(self, since: datetime, until: datetime) -> Report:
         """Summarize all stored messages within ``[since, until]``."""
         log.info("Summarizing messages from %s to %s", _iso(since), _iso(until))
         records = self.db.query_messages(
@@ -56,11 +54,10 @@ class Summarizer:
         )
         if not records:
             log.info("No messages in range; nothing to summarize")
-            return Report(
-                summary_period=SummaryPeriod(start=_iso(since), end=_iso(until))
-            )
-        log.info("Summarizing %d messages across %d chats",
-                 len(records), len(cluster_by_chat(records)))
+            return Report(summary_period=SummaryPeriod(start=_iso(since), end=_iso(until)))
+        log.info(
+            "Summarizing %d messages across %d chats", len(records), len(cluster_by_chat(records))
+        )
         clusters = cluster_by_chat(records)
         rooms: list[RoomSummary] = []
         for chat_jid, messages in sorted(clusters.items()):
@@ -81,9 +78,7 @@ class Summarizer:
         self, chat_jid: str, room_name: str, messages: list[MessageRecord]
     ) -> RoomSummary:
         reserved = PROMPT_OVERHEAD_TOKENS + self.config.llm.max_output_tokens
-        chunks = split_by_token_budget(
-            messages, self.config.llm.max_context_tokens, reserved
-        )
+        chunks = split_by_token_budget(messages, self.config.llm.max_context_tokens, reserved)
         if len(chunks) == 1:
             return await self._single_pass(chat_jid, room_name, messages)
         log.info(
@@ -105,9 +100,10 @@ class Summarizer:
             transcript=format_transcript(messages),
             schema=JSON_SCHEMA,
         )
-        raw = await self.llm.chat([{"role": "system", "content": system},
-                                   {"role": "user", "content": user}],
-                                  json_mode=True)
+        raw = await self.llm.chat(
+            [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            json_mode=True,
+        )
         report = parse_report(raw, room_jid=chat_jid, room_name=room_name)
         return self._coerce_room(chat_jid, room_name, report)
 
@@ -127,8 +123,7 @@ class Summarizer:
             )
             log.info("Map step %d/%d for %s", index, len(chunks), chat_jid)
             partial = await self.llm.chat(
-                [{"role": "system", "content": system},
-                 {"role": "user", "content": user}]
+                [{"role": "system", "content": system}, {"role": "user", "content": user}]
             )
             partials.append(partial)
         combined = "\n\n--- partial digest boundary ---\n\n".join(partials)
@@ -140,9 +135,10 @@ class Summarizer:
             partials=combined,
             schema=JSON_SCHEMA,
         )
-        raw = await self.llm.chat([{"role": "system", "content": system},
-                                   {"role": "user", "content": user}],
-                                  json_mode=True)
+        raw = await self.llm.chat(
+            [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            json_mode=True,
+        )
         report = parse_report(raw, room_jid=chat_jid, room_name=room_name)
         return self._coerce_room(chat_jid, room_name, report)
 
@@ -152,7 +148,11 @@ class Summarizer:
         room.room_jid = chat_jid
         if not room.room_name:
             room.room_name = room_name
-        if not room.executive_summary and not room.action_items \
-                and not room.mentions_and_questions and not room.decisions:
+        if (
+            not room.executive_summary
+            and not room.action_items
+            and not room.mentions_and_questions
+            and not room.decisions
+        ):
             room.executive_summary = "(no notable activity)"
         return room

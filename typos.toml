@@ -1,0 +1,5 @@
+[default.extend-words]
+# XMPP Multi-User Chat (XEP-0045) domain acronym
+muc = "muc"
+MUC = "MUC"
+Muc = "Muc"
