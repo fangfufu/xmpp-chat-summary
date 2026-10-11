@@ -54,6 +54,14 @@ ______________________________________________________________________
 
 ## Quick Concept Overview
 
+### 0. Quick Setup Wizard
+
+```bash
+# Run the interactive autoconfiguration wizard
+xmpp-summary init
+# Or via standalone script: python scripts/autoconfig.py
+```
+
 ### 1. Daily Briefing Generation (On-Demand)
 
 ```bash

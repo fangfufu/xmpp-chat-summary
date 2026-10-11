@@ -41,6 +41,14 @@ ConfigOption = typer.Option(
     readable=True,
 )
 
+InitConfigOption = typer.Option(
+    None,
+    "--config",
+    "-c",
+    help="Target path for config.yaml",
+    dir_okay=False,
+)
+
 
 def _setup_logging(verbose: bool) -> None:
     logging.basicConfig(
@@ -112,6 +120,64 @@ def config_validate(
                 value = ", ".join(str(v) for v in value) or "-"
             table.add_row(f"{section}.{key}", str(value))
     console.print(table)
+
+
+@config_app.command("init")
+def config_init(
+    config_path: Path | None = InitConfigOption,
+    non_interactive: bool = typer.Option(
+        False, "--non-interactive", help="Run non-interactively using defaults."
+    ),
+    force: bool = typer.Option(
+        False, "--force", "-f", help="Overwrite existing configuration without prompting."
+    ),
+    test_llm: bool = typer.Option(
+        True, "--test-llm/--no-test-llm", help="Test LLM server connectivity after setup."
+    ),
+    systemd: bool | None = typer.Option(
+        None, "--systemd/--no-systemd", help="Configure systemd user service."
+    ),
+) -> None:
+    """Run interactive setup wizard based on docs/CONFIGURATION.md."""
+    from .wizard import run_wizard
+
+    code = run_wizard(
+        config_path=config_path,
+        interactive=not non_interactive,
+        force=force,
+        test_llm_on_finish=test_llm,
+        setup_systemd=systemd,
+    )
+    raise typer.Exit(code=code)
+
+
+@app.command("init")
+def init(
+    config_path: Path | None = InitConfigOption,
+    non_interactive: bool = typer.Option(
+        False, "--non-interactive", help="Run non-interactively using defaults."
+    ),
+    force: bool = typer.Option(
+        False, "--force", "-f", help="Overwrite existing configuration without prompting."
+    ),
+    test_llm: bool = typer.Option(
+        True, "--test-llm/--no-test-llm", help="Test LLM server connectivity after setup."
+    ),
+    systemd: bool | None = typer.Option(
+        None, "--systemd/--no-systemd", help="Configure systemd user service."
+    ),
+) -> None:
+    """Run interactive setup wizard based on docs/CONFIGURATION.md."""
+    from .wizard import run_wizard
+
+    code = run_wizard(
+        config_path=config_path,
+        interactive=not non_interactive,
+        force=force,
+        test_llm_on_finish=test_llm,
+        setup_systemd=systemd,
+    )
+    raise typer.Exit(code=code)
 
 
 # ----------------------------------------------------------------------

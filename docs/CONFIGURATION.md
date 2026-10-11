@@ -49,12 +49,32 @@ ______________________________________________________________________
 | **SQLite Message Warehouse**   | `~/.local/share/xmpp-summary/messages.db` | `storage.database_path`                   |
 | **Markdown Reports Directory** | `~/.local/share/xmpp-summary/reports/`    | `schedule.markdown_dir`                   |
 
+## Quick Setup: Interactive Configuration Wizard
+
+The fastest way to configure `xmpp-chat-summary` is to run the interactive
+autoconfiguration wizard, which automates directory creation, credential setup,
+LLM backend selection, connectivity testing, and optional systemd service
+deployment:
+
+```bash
+# Launch via CLI
+xmpp-summary init
+
+# Or launch via standalone script
+python scripts/autoconfig.py
+```
+
+The wizard guides you through all the steps detailed below and writes a
+validated, properly secured (`chmod 600`) configuration file to
+`~/.config/xmpp-summary/config.yaml`.
+
 ______________________________________________________________________
 
-## Step 1: Create Directories and Base Configuration
+## Step 1: Create Directories and Base Configuration (Manual)
 
-First, initialize the default configuration and data directories, then copy the
-provided template [`config.example.yaml`](../config.example.yaml).
+If you prefer to configure manually, first initialize the default configuration
+and data directories, then copy the provided template
+[`config.example.yaml`](../config.example.yaml).
 
 ```bash
 # 1. Create config and storage directories
