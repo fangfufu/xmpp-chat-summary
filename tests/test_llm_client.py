@@ -112,3 +112,44 @@ async def test_check_reports_models_and_latency() -> None:
     assert result["model_available"] is True
     assert result["latency_ms"] >= 0
     await client.close()
+
+
+@pytest.mark.asyncio
+async def test_chat_strips_thinking_tags() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        content = (
+            "<think>Step 1: analyzing.\nStep 2: synthesizing.</think>The actual summary output."
+        )
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": content}}]},
+        )
+
+    client = make_client(handler)
+    result = await client.chat([{"role": "user", "content": "summarize"}])
+    assert result == "The actual summary output."
+    await client.close()
+
+
+@pytest.mark.asyncio
+async def test_chat_processes_reasoning_content() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "role": "assistant",
+                            "reasoning_content": "Internal chain-of-thought",
+                            "content": "<think>Redundant inline thought</think>Direct answer",
+                        }
+                    }
+                ]
+            },
+        )
+
+    client = make_client(handler)
+    result = await client.chat([{"role": "user", "content": "question"}])
+    assert result == "Direct answer"
+    await client.close()

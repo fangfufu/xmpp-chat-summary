@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import Sequence
 
@@ -98,12 +99,23 @@ class LLMClient:
                 response.raise_for_status()
                 data = response.json()
                 try:
-                    content = data["choices"][0]["message"]["content"]
+                    choice_msg = data["choices"][0]["message"]
+                    content = choice_msg.get("content")
+                    reasoning = choice_msg.get("reasoning_content") or choice_msg.get("reasoning")
+                    if reasoning:
+                        log.debug("LLM reasoning content: %s", reasoning)
                 except (KeyError, IndexError, TypeError) as exc:
                     raise LLMResponseError(f"Malformed LLM response: {data!r}") from exc
                 if content is None or not str(content).strip():
                     raise LLMResponseError("LLM returned an empty completion")
-                return str(content)
+                content_str = re.sub(r"(?is)<think>.*?</think>", "", str(content))
+                content_str = re.sub(r"(?i)</?think>", "", content_str).strip()
+                if not content_str:
+                    raise LLMResponseError(
+                        "LLM returned only reasoning content without final output"
+                    )
+                return content_str
+
             except (
                 httpx.ConnectError,
                 httpx.ConnectTimeout,
